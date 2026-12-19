@@ -73,7 +73,8 @@ class CategoryRule {
       };
 
   factory CategoryRule.fromJson(Map<String, dynamic> json) => CategoryRule(
-        id: json['id'] as String? ?? DateTime.now().microsecondsSinceEpoch.toString(),
+        id: json['id'] as String? ??
+            DateTime.now().microsecondsSinceEpoch.toString(),
         categoryName: json['categoryName'] as String? ?? 'General',
         keyword: json['keyword'] as String? ?? '',
         color: Color((json['color'] as int?) ?? 0xFFEAF3FF),
@@ -116,7 +117,8 @@ class NoteItem {
       };
 
   factory NoteItem.fromJson(Map<String, dynamic> json) => NoteItem(
-        id: json['id'] as String? ?? DateTime.now().microsecondsSinceEpoch.toString(),
+        id: json['id'] as String? ??
+            DateTime.now().microsecondsSinceEpoch.toString(),
         title: json['title'] as String? ?? '',
         body: json['body'] as String? ?? '',
         category: json['category'] as String? ?? 'General',
@@ -232,15 +234,26 @@ class _NotesHomeScreenState extends State<NotesHomeScreen> {
       throw const FormatException('Invalid backup format');
     }
 
-    final importedRules = ((decoded['rules'] as List?) ?? [])
-        .whereType>()
-        .map(CategoryRule.fromJson)
-        .toList();
+    final rawRules = (decoded['rules'] as List?) ?? const [];
+    final importedRules = <CategoryRule>[];
+    for (final item in rawRules) {
+      if (item is Map<String, dynamic>) {
+        importedRules.add(CategoryRule.fromJson(item));
+      } else if (item is Map) {
+        importedRules
+            .add(CategoryRule.fromJson(Map<String, dynamic>.from(item)));
+      }
+    }
 
-    final importedNotes = ((decoded['notes'] as List?) ?? [])
-        .whereType>()
-        .map(NoteItem.fromJson)
-        .toList();
+    final rawNotes = (decoded['notes'] as List?) ?? const [];
+    final importedNotes = <NoteItem>[];
+    for (final item in rawNotes) {
+      if (item is Map<String, dynamic>) {
+        importedNotes.add(NoteItem.fromJson(item));
+      } else if (item is Map) {
+        importedNotes.add(NoteItem.fromJson(Map<String, dynamic>.from(item)));
+      }
+    }
 
     final darkMode = decoded['darkMode'] as bool?;
 
@@ -332,7 +345,8 @@ class _NotesHomeScreenState extends State<NotesHomeScreen> {
                       icon: const Icon(Icons.content_paste, size: 18),
                       label: const Text('Paste from Clipboard'),
                       onPressed: () async {
-                        final data = await Clipboard.getData(Clipboard.kTextPlain);
+                        final data =
+                            await Clipboard.getData(Clipboard.kTextPlain);
                         if (data?.text != null) {
                           importCtrl.text = data!.text!;
                         }
@@ -342,7 +356,8 @@ class _NotesHomeScreenState extends State<NotesHomeScreen> {
                     const Text('Replace all'),
                     Switch(
                       value: replaceExisting,
-                      onChanged: (v) => setSheetState(() => replaceExisting = v),
+                      onChanged: (v) =>
+                          setSheetState(() => replaceExisting = v),
                     ),
                   ],
                 ),
@@ -357,11 +372,13 @@ class _NotesHomeScreenState extends State<NotesHomeScreen> {
                       _importBackupJson(raw, replaceExisting: replaceExisting);
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Backup সফলভাবে রিস্টোর হয়েছে')),
+                        const SnackBar(
+                            content: Text('Backup সফলভাবে রিস্টোর হয়েছে')),
                       );
                     } catch (_) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('JSON ঠিক নেই, আবার চেক করুন')),
+                        const SnackBar(
+                            content: Text('JSON ঠিক নেই, আবার চেক করুন')),
                       );
                     }
                   },
@@ -566,7 +583,8 @@ class _NotesHomeScreenState extends State<NotesHomeScreen> {
                           setState(() => note.isBookmarked = !note.isBookmarked);
                         },
                         onDelete: () {
-                          setState(() => _notes.removeWhere((n) => n.id == note.id));
+                          setState(
+                              () => _notes.removeWhere((n) => n.id == note.id));
                         },
                       );
                     },
@@ -650,7 +668,8 @@ class _NoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardBg = isDark
-        ? Color.alphaBlend(note.cardColor.withValues(alpha: 0.22), const Color(0xFF1E1E1E))
+        ? Color.alphaBlend(
+            note.cardColor.withValues(alpha: 0.22), const Color(0xFF1E1E1E))
         : note.cardColor;
     final textColor = isDark ? Colors.white : Colors.black87;
     final mutedColor = isDark ? Colors.white70 : Colors.black54;
@@ -683,7 +702,7 @@ class _NoteCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${note.category} • ${note.dateLabel}',
+                          '${note.category} •${note.dateLabel}',
                           style: TextStyle(fontSize: 11.5, color: mutedColor),
                         ),
                       ],
@@ -706,9 +725,11 @@ class _NoteCard extends StatelessWidget {
                       itemBuilder: (_) => [
                         PopupMenuItem(
                           value: 'bookmark',
-                          child: Text(note.isBookmarked ? 'Unbookmark' : 'Bookmark'),
+                          child: Text(
+                              note.isBookmarked ? 'Unbookmark' : 'Bookmark'),
                         ),
-                        const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                        const PopupMenuItem(
+                            value: 'delete', child: Text('Delete')),
                       ],
                     ),
                   ),
@@ -717,313 +738,4 @@ class _NoteCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  if (note.reminderLabel != null) ...[
-                    Icon(Icons.alarm, size: 14, color: mutedColor),
-                    const SizedBox(width: 4),
-                    Text(
-                      note.reminderLabel!,
-                      style: TextStyle(fontSize: 11.5, color: mutedColor),
-                    ),
-                  ],
-                  const Spacer(),
-                  InkWell(
-                    onTap: onToggleBookmark,
-                    child: Icon(
-                      note.isBookmarked ? Icons.star : Icons.star_border,
-                      size: 18,
-                      color: note.isBookmarked ? const Color(0xFFF6C453) : mutedColor,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class NoteEditorScreen extends StatefulWidget {
-  final NoteItem? existing;
-  final List<Color> pastelColors;
-  final CategoryRule? Function(String title, String body) matchRule;
-
-  const NoteEditorScreen({
-    super.key,
-    this.existing,
-    required this.pastelColors,
-    required this.matchRule,
-  });
-
-  @override
-  State<NoteEditorScreen> createState() => _NoteEditorScreenState();
-}
-
-class _NoteEditorScreenState extends State<NoteEditorScreen> {
-  late final TextEditingController _titleController;
-  late final TextEditingController _bodyController;
-  late final TextEditingController _reminderController;
-  late Color _selectedColor;
-  late String _category;
-  late bool _bookmarked;
-
-  @override
-  void initState() {
-    super.initState();
-    final e = widget.existing;
-    _titleController = TextEditingController(text: e?.title ?? '');
-    _bodyController = TextEditingController(text: e?.body ?? '');
-    _reminderController = TextEditingController(text: e?.reminderLabel ?? '');
-    _selectedColor = e?.cardColor ?? widget.pastelColors.first;
-    _category = e?.category ?? 'General';
-    _bookmarked = e?.isBookmarked ?? false;
-
-    _titleController.addListener(_autoDetectCategory);
-    _bodyController.addListener(_autoDetectCategory);
-  }
-
-  void _autoDetectCategory() {
-    final matched = widget.matchRule(_titleController.text, _bodyController.text);
-    if (matched != null &&
-        (_category != matched.categoryName || _selectedColor != matched.color)) {
-      setState(() {
-        _category = matched.categoryName;
-        _selectedColor = matched.color;
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _bodyController.dispose();
-    _reminderController.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    final now = TimeOfDay.now();
-    final hour12 = now.hourOfPeriod == 0 ? 12 : now.hourOfPeriod;
-    final period = now.period == DayPeriod.am ? 'AM' : 'PM';
-    final timeStr =
-        '${hour12.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} $period';
-
-    final matched = widget.matchRule(_titleController.text, _bodyController.text);
-    final finalCategory = matched?.categoryName ?? _category;
-    final finalColor = matched?.color ?? _selectedColor;
-
-    final reminderText = _reminderController.text.trim();
-    Navigator.pop(
-      context,
-      NoteItem(
-        id: widget.existing?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-        title: _titleController.text.trim(),
-        body: _bodyController.text.trim(),
-        category: finalCategory,
-        dateLabel: widget.existing?.dateLabel ?? '19/12/2026',
-        timeLabel: timeStr,
-        reminderLabel: reminderText.isEmpty ? null : reminderText,
-        cardColor: finalColor,
-        isBookmarked: _bookmarked,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark
-        ? Color.alphaBlend(_selectedColor.withValues(alpha: 0.18), const Color(0xFF161616))
-        : _selectedColor;
-
-    return Scaffold(
-      backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        title: Text(widget.existing == null ? 'New Note' : 'Edit Note'),
-        actions: [
-          IconButton(
-            icon: Icon(_bookmarked ? Icons.star : Icons.star_border),
-            onPressed: () => setState(() => _bookmarked = !_bookmarked),
-          ),
-          TextButton(onPressed: _save, child: const Text('Save')),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Chip(label: Text('Category: $_category')),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _titleController,
-              decoration: const InputDecoration(
-                hintText: 'Title (e.g. Bazar list)',
-                border: InputBorder.none,
-              ),
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-            ),
-            TextField(
-              controller: _reminderController,
-              decoration: const InputDecoration(
-                hintText: 'Reminder (optional, e.g. Tue, 2:00)',
-                prefixIcon: Icon(Icons.alarm, size: 18),
-                border: InputBorder.none,
-              ),
-            ),
-            const Divider(),
-            Expanded(
-              child: TextField(
-                controller: _bodyController,
-                maxLines: null,
-                expands: true,
-                decoration: const InputDecoration(
-                  hintText: 'Write your note...',
-                  border: InputBorder.none,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class RulesManagerScreen extends StatefulWidget {
-  final List<CategoryRule> rules;
-  final List<Color> pastelColors;
-  final VoidCallback onChanged;
-
-  const RulesManagerScreen({
-    super.key,
-    required this.rules,
-    required this.pastelColors,
-    required this.onChanged,
-  });
-
-  @override
-  State<RulesManagerScreen> createState() => _RulesManagerScreenState();
-}
-
-class _RulesManagerScreenState extends State<RulesManagerScreen> {
-  void _addRuleDialog() {
-    final keywordCtrl = TextEditingController();
-    final categoryCtrl = TextEditingController();
-    Color pickedColor = widget.pastelColors.first;
-
-    showDialog(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('নতুন Auto Rule যোগ করুন'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: keywordCtrl,
-                decoration: const InputDecoration(labelText: 'কাস্টম শব্দ (যেমন: বাজার)'),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: categoryCtrl,
-                decoration: const InputDecoration(labelText: 'ক্যাটাগরির নাম (যেমন: Shopping)'),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: widget.pastelColors.map((c) {
-                  final active = c == pickedColor;
-                  return GestureDetector(
-                    onTap: () => setDialogState(() => pickedColor = c),
-                    child: Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: c,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: active ? Colors.amber : Colors.black26,
-                          width: active ? 2.5 : 1,
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('বাতিল')),
-            ElevatedButton(
-              onPressed: () {
-                final kw = keywordCtrl.text.trim();
-                final cat = categoryCtrl.text.trim();
-                if (kw.isNotEmpty && cat.isNotEmpty) {
-                  setState(() {
-                    widget.rules.add(
-                      CategoryRule(
-                        id: DateTime.now().millisecondsSinceEpoch.toString(),
-                        categoryName: cat,
-                        keyword: kw,
-                        color: pickedColor,
-                      ),
-                    );
-                  });
-                  widget.onChanged();
-                }
-                Navigator.pop(context);
-              },
-              child: const Text('সেভ'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Auto Category Rules')),
-      body: widget.rules.isEmpty
-          ? const Center(child: Text('কোনো রুল নেই। নিচের + বাটনে চাপ দিন।'))
-          : ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: widget.rules.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (_, i) {
-                final r = widget.rules[i];
-                final tileColor = isDark
-                    ? Color.alphaBlend(r.color.withValues(alpha: 0.22), const Color(0xFF1E1E1E))
-                    : r.color;
-                return Card(
-                  color: tileColor,
-                  child: ListTile(
-                    title: Text(
-                      '"${r.keyword}" → ${r.categoryName}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () {
-                        setState(() => widget.rules.removeAt(i));
-                        widget.onChanged();
-                      },
-                    ),
-                  ),
-                );
-              },
-            ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _addRuleDialog,
-        child: const Icon(Icons.add),
-      ),
-    );
-  }
-}
+                  if (note.reminderLabel != null) ...
