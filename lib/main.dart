@@ -191,7 +191,8 @@ class _AppSearcherHomeState extends State<AppSearcherHome> {
   }
 
   String _formatTime(DateTime dt) {
-    final d = '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}';
+    final d =
+        '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}';
     final h = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final m = dt.minute.toString().padLeft(2, '0');
     final ap = dt.hour >= 12 ? 'PM' : 'AM';
@@ -245,7 +246,8 @@ class _AppSearcherHomeState extends State<AppSearcherHome> {
             decoration: InputDecoration(
               hintText: 'Search installed apps...',
               prefixIcon: const Icon(Icons.search),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
             ),
             onChanged: (v) => setState(() => _query = v),
           ),
